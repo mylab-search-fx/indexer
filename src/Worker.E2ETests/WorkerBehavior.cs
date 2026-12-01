@@ -12,7 +12,7 @@ public partial class WorkerBehavior
         await using var disp = await StartAppAsync();
         await WaitingForIndexer();
 
-        var indexedItems = await ReadIndexedItemsAsync(items);
+        var indexedItems = await ReadIndexedItemsAsync();
         _output.WriteLine("Items found: " + indexedItems.Count);
 
         var found = FoundCount(items, indexedItems);
@@ -33,7 +33,7 @@ public partial class WorkerBehavior
         var items = await WriteItemsAsync(100, 100);
         await WaitingForIndexer();
 
-        var indexedItems = await ReadIndexedItemsAsync(items);
+        var indexedItems = await ReadIndexedItemsAsync();
         _output.WriteLine("Items found: " + indexedItems.Count);
 
         var found = FoundCount(items, indexedItems);
@@ -52,7 +52,7 @@ public partial class WorkerBehavior
         var items = await WriteItemsAsync(0, 100);
         await WaitingForIndexer();
 
-        var indexedItems = await ReadIndexedItemsAsync(items);
+        var indexedItems = await ReadIndexedItemsAsync();
         _output.WriteLine("Items found: " + indexedItems.Count);
 
         var found = FoundCount(items, indexedItems);

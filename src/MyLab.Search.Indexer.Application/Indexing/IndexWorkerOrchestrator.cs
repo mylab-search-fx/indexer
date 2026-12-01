@@ -37,8 +37,10 @@ class IndexWorkerOrchestrator(IndexWorkerFactory factory, IDslLogger<IndexWorker
         try
         {
             await worker.RunAsync(cancellationToken);
-
-            log?.Action("Index worker iteration end").Write();
+        }
+        catch (TaskCanceledException)
+        {
+            //norm
         }
         catch (Exception e)
         {
@@ -47,6 +49,7 @@ class IndexWorkerOrchestrator(IndexWorkerFactory factory, IDslLogger<IndexWorker
         finally
         {
             logScope?.Dispose();
+            log?.Action("Index worker iteration end").Write();
         }
     }
 }

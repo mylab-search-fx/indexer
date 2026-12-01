@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using MyLab.Log;
 using MyLab.Log.Dsl;
 using MyLab.Search.Indexer.Application.Abstraction;
@@ -28,11 +29,12 @@ class OpenSearchDestinationRepository
 
         var indexResult = await opensearch.IndexManyAsync(data.Items, indexName);
 
-        if (indexResult.IsValid)
+        if (indexResult.IsValid && !indexResult.Errors)
         {
             _log?.Action("Data has been indexed")
                 .AndFactIs("index", indexName)
-                .AndFactIs("count", indexResult.Took)
+                .AndFactIs("count", data.Count)
+                .AndFactIs("took-ms", indexResult.Took)
                 .Write();
         }
         else
@@ -42,5 +44,13 @@ class OpenSearchDestinationRepository
                 .AndFactIs("server-error", indexResult.ServerError)
                 .AndFactIs("debug", indexResult.DebugInformation);
         }
+    }
+}
+
+static class DataSourceItemToJsonConverter
+{
+    public static JsonDocument Convert(SourceDataItem item)
+    {
+        var doc = JsonDocument.
     }
 }
