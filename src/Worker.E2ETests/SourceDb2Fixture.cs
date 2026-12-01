@@ -6,6 +6,8 @@ namespace Worker.E2ETests;
 
 public class SourceDb2Fixture : RemoteDbFixture
 {
+    public string DbName => E2ETestTools.Source2DbName;
+
     public SourceDb2Fixture() :
         base
         (

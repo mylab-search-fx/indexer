@@ -3,7 +3,7 @@ using MyLab.Search.Indexer.Application.Abstraction;
 
 namespace MyLab.Search.Indexer.Application.Indexing;
 
-class IndexWorkerOrchestrator(IndexWorkerFactory factory, IDslLogger? log = null) : IIndexWorkerOrchestrator
+class IndexWorkerOrchestrator(IndexWorkerFactory factory, IDslLogger<IndexWorkerOrchestrator>? log = null) : IIndexWorkerOrchestrator
 {
     public async Task RunAsync(CancellationToken cancellationToken)
     {

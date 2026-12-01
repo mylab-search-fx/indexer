@@ -9,7 +9,7 @@ class DbSeedStorage(IDbManager db) : ISeedStorage
 {
     public Task<long> GetAsync(string idxId, CancellationToken ct)
     {
-        return db.DoOnce()
+        return db.DoOnce(DbConnectionStringNames.Indexer)
             .Tab<IndexSeed>()
             .Where(s => s.IndexId == idxId)
             .Select(s => s.Value)
@@ -18,7 +18,7 @@ class DbSeedStorage(IDbManager db) : ISeedStorage
 
     public Task SetAsync(string idxId, long seed, CancellationToken ct)
     {
-        return db.DoOnce()
+        return db.DoOnce(DbConnectionStringNames.Indexer)
             .Tab<IndexSeed>()
             .InsertOrUpdateAsync(
                 () => new IndexSeed

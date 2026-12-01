@@ -1,6 +1,4 @@
-﻿using System.Runtime.Versioning;
-using System.Text.Json;
-using LinqToDB;
+﻿using LinqToDB;
 using LinqToDB.Data;
 using MyLab.Db;
 using MyLab.Search.Indexer.Application.Abstraction;
@@ -9,7 +7,12 @@ using MyLab.Search.Indexer.Application.Data;
 
 namespace MyLab.Search.Indexer.Infrastructure.Database.SourceRepository;
 
-class DbSourceRepository(IndexDescription idxDesc, IDbManager db) : ISourceRepository
+class DbSourceRepository
+    (
+        IndexDescription idxDesc, 
+        IDbManager db,
+        IConnectionStringProvider? csProvider = null
+    ) : ISourceRepository
 {
     public async Task<SourceData> ReadAsync(long seed, CancellationToken cancellationToken)
     {
@@ -30,7 +33,7 @@ class DbSourceRepository(IndexDescription idxDesc, IDbManager db) : ISourceRepos
             new("limit", idxDesc.Config.PageSize, DataType.Int32)
         };
 
-        await using var reader = await db.DoOnce().ExecuteReaderAsync(idxDesc.SqlQuery, parameters, cancellationToken);
+        await using var reader = await DoOnce().ExecuteReaderAsync(idxDesc.SqlQuery, parameters, cancellationToken);
 
         var items = await ReadItemsAsync(cancellationToken, reader);
 
@@ -54,6 +57,19 @@ class DbSourceRepository(IndexDescription idxDesc, IDbManager db) : ISourceRepos
             Full = items.Length == idxDesc.Config.PageSize,
             NewSeed = newSeed
         };
+    }
+
+    DataContext DoOnce()
+    {
+        return csProvider != null
+            ? db.DoOnceCs(GetCs())
+            : db.DoOnce();
+    }
+
+    string GetCs()
+    {
+        var defaultCs = csProvider!.GetConnectionString(DbConnectionStringNames.Source);
+        return ConnectionStringBuilder.Build(defaultCs, idxDesc.Config.DbOverrides);
     }
 
     static async Task<SourceDataItem[]> ReadItemsAsync(CancellationToken cancellationToken, DataReaderAsync reader)

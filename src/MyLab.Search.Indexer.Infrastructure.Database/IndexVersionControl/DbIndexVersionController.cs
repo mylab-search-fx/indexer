@@ -19,7 +19,7 @@ class DbIndexVersionController(IDbManager dbMgr)  : IIndexVersionController
 
     public async Task<bool> CheckoutVersionAsync(string actualVersion, CancellationToken ct)
     {
-        await using var db = dbMgr.Use();
+        await using var db = dbMgr.Use(DbConnectionStringNames.Indexer);
 
         bool exists = await db
             .Tab<IndexVersion>()

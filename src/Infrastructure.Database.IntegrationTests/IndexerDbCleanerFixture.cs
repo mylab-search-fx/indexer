@@ -10,7 +10,7 @@ namespace Infrastructure.Database.IntegrationTests;
 public class IndexerDbCleanerFixture : RemoteDbFixture
 {
     public IndexerDbCleanerFixture() 
-        : base(new MariaDb10DataProvider(), DbTestTools.CreateCs("indexer"))
+        : base(new MariaDb10DataProvider(), DbTestTools.CreateCs(DbTestTools.IndexerDbName))
     {
     }
 

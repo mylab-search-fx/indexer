@@ -9,9 +9,16 @@ public static class DbTestTools
 {
     public const string SourceDbName = "test_src";
 
-    public static IndexDescription CreateIntSeedIndex(IndexConfig cfg) => new
+    public const string IndexerDbName = "indexer";
+
+    public const string DefaultUser = "test";
+    public const string DefaultPassword = "test";
+
+    public const string DefaultIndexName = "items";
+
+    public static IndexDescription CreateIntSeedIndex(IndexConfig cfg, string? indexName = null) => new
     (
-        "items",
+        indexName ?? DefaultIndexName,
         """
         SELECT id, val, last_modified, id as new_seed from item
         WHERE id > @seed
@@ -21,9 +28,9 @@ public static class DbTestTools
         cfg
     );
 
-    public static IndexDescription CreateDtSeedIndex(IndexConfig cfg) => new
+    public static IndexDescription CreateDtSeedIndex(IndexConfig cfg, string? indexName = null) => new
     (
-        "items",
+        indexName ?? DefaultIndexName,
         """
         SELECT id, val, last_modified, last_modified as new_seed from item
         WHERE last_modified >= @seed_dt
@@ -33,9 +40,9 @@ public static class DbTestTools
         cfg
     );
 
-    public static string CreateCs(string? database = null)
+    public static string CreateCs(string? database = null, string? user = null, string? password = null)
     {
-        const string cs = "Server=127.0.0.1;Port=13306;User ID=test;Password=test;SslMode=None;AllowPublicKeyRetrieval=True";
+        string cs = $"Server=127.0.0.1;Port=13306;User ID={user ?? DefaultUser};Password={password ?? DefaultPassword};SslMode=None;AllowPublicKeyRetrieval=True";
         return database != null
             ? cs + ";Database=" + database
             : cs;

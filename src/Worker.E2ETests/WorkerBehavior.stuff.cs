@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using MyLab.Db;
 using MyLab.Log.XUnit;
 using MyLab.Search.Indexer.Application.Config;
+using MyLab.Search.Indexer.Infrastructure.Database;
 using MyLab.Search.Indexer.Infrastructure.FileSystem;
 using OpenSearch.Client;
 using Xunit.Abstractions;
@@ -24,14 +25,16 @@ public partial class WorkerBehavior :
     IClassFixture<TestOpenSearchIndexFixture<TestOpenSearchItem>>,
     IAsyncLifetime
 {
-    readonly IDbManager _source1Db;
-    readonly IDbManager _source2Db;
+    IDbManager Src1Db => _source1Fxt.Manager;
+    IDbManager Src2Db => _source2Fxt.Manager;
     readonly IndexerDbCleanerFixture _indexerDbCleanerFxt;
     readonly ITestOutputHelper _output;
 
     IServiceProvider? _app;
     DirectoryInfo? _configDir;
     readonly TestOpenSearchIndexFixture<TestOpenSearchItem> _opensearchFxt;
+    readonly SourceDbFixture _source1Fxt;
+    readonly SourceDb2Fixture _source2Fxt;
 
     public WorkerBehavior
     (
@@ -42,14 +45,10 @@ public partial class WorkerBehavior :
         ITestOutputHelper output
     )
     {
-        //indexerDbCleanerFxt.Output = output;
-        //source1Fxt.Output = output;
-        //source2Fxt.Output = output;
-
         _opensearchFxt = opensearchFxt;
         _indexerDbCleanerFxt = indexerDbCleanerFxt;
-        _source1Db = source1Fxt.Manager;
-        _source2Db = source2Fxt.Manager;
+        _source1Fxt = source1Fxt;
+        _source2Fxt = source2Fxt;
         _output = output;
     }
 
@@ -57,8 +56,8 @@ public partial class WorkerBehavior :
     {
         await WriteConfigsAsync();
 
-        await DbTestTools.CreateOrResetTestTableAsync(_source1Db);
-        await DbTestTools.CreateOrResetTestTableAsync(_source2Db);
+        await DbTestTools.CreateOrResetTestTableAsync(Src1Db);
+        await DbTestTools.CreateOrResetTestTableAsync(Src2Db);
 
         await _opensearchFxt.CleanupAsync();
 
@@ -67,8 +66,8 @@ public partial class WorkerBehavior :
 
     public async Task DisposeAsync()
     {
-        await DbTestTools.DropTestTableAsync(_source1Db);
-        await DbTestTools.DropTestTableAsync(_source2Db);
+        await DbTestTools.DropTestTableAsync(Src1Db);
+        await DbTestTools.DropTestTableAsync(Src2Db);
         await _indexerDbCleanerFxt.CleanupAsync();
         
         await _opensearchFxt.CleanupAsync();
@@ -83,7 +82,11 @@ public partial class WorkerBehavior :
         {
             InitialData = new Dictionary<string, string?>
             {
-                { "DB", DbTestTools.CreateCs() }
+                { "DB:" + DbConnectionStringNames.Indexer, DbTestTools.CreateCs(DbTestTools.IndexerDbName) },
+                { $"DB:{DbConnectionStringNames.Source}:ConnectionString", DbTestTools.CreateCs("{Database}", "{User}", "{Password}") },
+                { $"DB:{DbConnectionStringNames.Source}:User", "wrong_user_to_override_in_index_conf" },
+                { $"DB:{DbConnectionStringNames.Source}:Password", "wrong_pass_to_override_in_index_conf" },
+                { $"DB:{DbConnectionStringNames.Source}:Database", "wrong_db_to_override_in_index_conf" },
             }
         };
 
@@ -116,13 +119,35 @@ public partial class WorkerBehavior :
     {
         _configDir = Directory.CreateTempSubdirectory("mylab-indexer-test");
 
-        var indexConfig = new IndexConfig(PageSize: 10, IdleSec: 1);
+        var index1Config = new IndexConfig
+            (
+                PageSize: 10, 
+                IdleSec: 1,
+                DbOverrides: new IndexDbOverrides
+                    (
+                        DbName: _source1Fxt.DbName,
+                        User: DbTestTools.DefaultUser,
+                        Password: DbTestTools.DefaultPassword
+                    )
+            );
+
+        var index2Config = new IndexConfig
+        (
+            PageSize: 10,
+            IdleSec: 1,
+            DbOverrides: new IndexDbOverrides
+                (
+                    DbName: _source2Fxt.DbName, 
+                    User: DbTestTools.DefaultUser, 
+                    Password: DbTestTools.DefaultPassword
+                )
+        );
 
         await IndexDescriptionFileTool.WriteAllIndexDescAsync
         (
             [
-                DbTestTools.CreateIntSeedIndex(indexConfig),
-                DbTestTools.CreateDtSeedIndex(indexConfig)
+                DbTestTools.CreateIntSeedIndex(index1Config, "int"),
+                DbTestTools.CreateDtSeedIndex(index2Config, "datetime")
             ],
             _configDir.FullName
         );
@@ -149,8 +174,8 @@ public partial class WorkerBehavior :
             .ToArray()
             .AsReadOnly();
 
-        await _source1Db.DoOnce().BulkCopyAsync(items);
-        await _source2Db.DoOnce().BulkCopyAsync(items);
+        await Src1Db.DoOnce().BulkCopyAsync(items);
+        await Src2Db.DoOnce().BulkCopyAsync(items);
 
         return items;
     }
