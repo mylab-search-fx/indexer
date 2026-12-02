@@ -11,6 +11,9 @@ public partial class DbIndexVersionControllerBehavior : IClassFixture<IndexerDbC
     readonly IDbManager _db;
     readonly IndexerDbCleanerFixture _fxt;
 
+    const string DefaultIndexName = "index_name";
+    const string OtherIndexName = "other_index";
+
     public DbIndexVersionControllerBehavior(IndexerDbCleanerFixture fxt, ITestOutputHelper output)
     {
         fxt.Output = output;
@@ -22,7 +25,8 @@ public partial class DbIndexVersionControllerBehavior : IClassFixture<IndexerDbC
     {
         return _db.DoOnce()
             .Tab<IndexVersion>()
-            .OrderBy(row => row.Registered)
+            .OrderBy(row => row.IndexName)
+            .ThenBy(row => row.Registered)
             .ToArrayAsync();
     }
 

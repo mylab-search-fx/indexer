@@ -1,3 +1,4 @@
+using LinqToDB;
 using LinqToDB.Mapping;
 
 namespace Infrastructure.Database.IntegrationTests;
@@ -9,6 +10,6 @@ public class TestDbItem
     public int Id { get; set; }
     [Column("val")]
     public string? Value { get; set; }
-    [Column("last_modified")]
+    [Column("last_modified", DataType = DataType.DateTime2, Precision = 6)]
     public DateTime LastModified { get; set; }
 }

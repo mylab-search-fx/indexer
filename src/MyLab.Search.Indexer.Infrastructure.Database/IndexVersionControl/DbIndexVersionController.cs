@@ -17,13 +17,16 @@ class DbIndexVersionController(IDbManager dbMgr)  : IIndexVersionController
         return Convert.ToHexStringLower(hash).Replace("-", "");
     }
 
-    public async Task<bool> CheckoutVersionAsync(string actualVersion, CancellationToken ct)
+    public async Task<bool> CheckoutVersionAsync(string indexName, string actualVersion, CancellationToken ct)
     {
         await using var db = dbMgr.Use(DbConnectionStringNames.Indexer);
 
         bool exists = await db
             .Tab<IndexVersion>()
-            .AnyAsync(v => v.Value == actualVersion, token: ct);
+            .AnyAsync(v => 
+                v.Value == actualVersion &&
+                v.IndexName == indexName
+                , token: ct);
 
         if (!exists)
         {
@@ -31,6 +34,7 @@ class DbIndexVersionController(IDbManager dbMgr)  : IIndexVersionController
                 .Tab<IndexVersion>()
                 .InsertAsync(() => new IndexVersion
                 {
+                    IndexName = indexName,
                     Registered = DateTime.Now,
                     Value = actualVersion
                 }, token: ct);
@@ -40,6 +44,7 @@ class DbIndexVersionController(IDbManager dbMgr)  : IIndexVersionController
 
         var latestVersion = await db
             .Tab<IndexVersion>()
+            .Where(v => v.IndexName == indexName)
             .OrderByDescending(v => v.Registered)
             .Select(v => v.Value)
             .FirstAsync(token: ct);

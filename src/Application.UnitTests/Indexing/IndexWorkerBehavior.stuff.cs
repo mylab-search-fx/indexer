@@ -83,7 +83,7 @@ public partial class IndexWorkerBehavior
                 return fixture.Version;
             }
 
-            public Task<bool> CheckoutVersionAsync(string actualVersion, CancellationToken ct)
+            public Task<bool> CheckoutVersionAsync(string indexName, string actualVersion, CancellationToken ct)
             {
                 fixture.CheckedOutVersions.Add(actualVersion);
                 var ok = fixture._versionOk.Count > 0 && fixture._versionOk.Dequeue();
@@ -154,7 +154,7 @@ public partial class IndexWorkerBehavior
 
         sealed class Destination(Fixture fixture) : IDestinationRepository
         {
-            public Task WriteAsync(SourceData data)
+            public Task WriteAsync(SourceData data, CancellationToken ct)
             {
                 if (fixture._writeError != null)
                     throw fixture._writeError;

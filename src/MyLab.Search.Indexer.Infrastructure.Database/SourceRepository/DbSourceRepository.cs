@@ -1,5 +1,6 @@
 ﻿using LinqToDB;
 using LinqToDB.Data;
+using LinqToDB.Mapping;
 using MyLab.Db;
 using MyLab.Search.Indexer.Application.Abstraction;
 using MyLab.Search.Indexer.Application.Config;
@@ -28,7 +29,8 @@ class DbSourceRepository
             (
                 "seed_dt",
                 DateTimeToIntConverter.LongToDateTime(seed),
-                DataType.DateTime
+                DataType.DateTime, 
+                6
             ),
             new("limit", idxDesc.Config.PageSize, DataType.Int32)
         };
@@ -62,8 +64,8 @@ class DbSourceRepository
     DataContext DoOnce()
     {
         return csProvider != null
-            ? db.DoOnceCs(GetCs())
-            : db.DoOnce();
+            ? db.DoOnceCs(GetCs(), o => o.UseMappingSchema(CustomMappingSchema.Schema))
+            : db.DoOnce(configure: o => o.UseMappingSchema(CustomMappingSchema.Schema));
     }
 
     string GetCs()

@@ -1,9 +1,9 @@
-﻿using System.Text.Json;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using MyLab.Log;
 using MyLab.Log.Dsl;
 using MyLab.Search.Indexer.Application.Abstraction;
 using MyLab.Search.Indexer.Application.Data;
+using Newtonsoft.Json.Linq;
 using OpenSearch.Client;
 
 namespace MyLab.Search.Indexer.Infrastructure.OpenSearch.DestinationRepository;
@@ -17,7 +17,7 @@ class OpenSearchDestinationRepository
 {
     readonly IDslLogger? _log = logger?.Dsl();
     
-    public async Task WriteAsync(SourceData data)
+    public async Task WriteAsync(SourceData data, CancellationToken ct)
     {
         if (data.Items.Length == 0)
             return;
@@ -27,7 +27,14 @@ class OpenSearchDestinationRepository
             .AndFactIs("count", data.Count)
             .Write();
 
-        var indexResult = await opensearch.IndexManyAsync(data.Items, indexName);
+        var indexResult = await opensearch.BulkAsync(
+            b => b.Index(indexName)
+                .IndexMany(
+                    data.Items, 
+                    (descriptor, item) => descriptor.Id(item.Id.Value?.ToString())
+                ), 
+            ct
+        );
 
         if (indexResult.IsValid && !indexResult.Errors)
         {
@@ -44,13 +51,5 @@ class OpenSearchDestinationRepository
                 .AndFactIs("server-error", indexResult.ServerError)
                 .AndFactIs("debug", indexResult.DebugInformation);
         }
-    }
-}
-
-static class DataSourceItemToJsonConverter
-{
-    public static JsonDocument Convert(SourceDataItem item)
-    {
-        var doc = JsonDocument.
     }
 }

@@ -33,7 +33,7 @@ public static class DbTestTools
         indexName ?? DefaultIndexName,
         """
         SELECT id, val, last_modified, last_modified as new_seed from item
-        WHERE last_modified >= @seed_dt
+        WHERE last_modified > @seed_dt
         ORDER BY last_modified
         LIMIT @limit
         """,
@@ -69,4 +69,7 @@ public static class DbTestTools
 
     public static Task DropTestTableAsync(IDbManager db)
         => db.DoOnce().DropTableAsync<TestDbItem>();
+
+    public static long DtToLongAndRound(DateTime dateTime)
+        => dateTime.Ticks / 10*10;
 }

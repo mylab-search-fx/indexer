@@ -1,5 +1,7 @@
+using LinqToDB;
 using LinqToDB.Data;
 using MyLab.Db;
+using MyLab.Search.Indexer.Infrastructure.Database.SourceRepository;
 using Xunit.Abstractions;
 
 namespace Infrastructure.Database.IntegrationTests.SourceRepository;
@@ -44,14 +46,13 @@ public partial class DbSourceRepositoryBehavior :
             })
             .ToArray();
 
-        await _srcDb.DoOnce().BulkCopyAsync(_items);
+        await _srcDb
+            .DoOnce(configure: o => o.UseMappingSchema(CustomMappingSchema.Schema))
+            .BulkCopyAsync(_items);
     }
 
     public Task DisposeAsync()
     {
         return DbTestTools.DropTestTableAsync(_srcDb);
     }
-
-    static long DtToLongAndRound(DateTime dateTime)
-        => dateTime.Ticks / 10_000_000 * 10_000_000;
 }

@@ -4,5 +4,5 @@ namespace MyLab.Search.Indexer.Application.Abstraction;
 
 public interface IDestinationRepository
 {
-    Task WriteAsync(SourceData data);
+    Task WriteAsync(SourceData data, CancellationToken ct);
 }

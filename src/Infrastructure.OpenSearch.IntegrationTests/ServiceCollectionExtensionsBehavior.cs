@@ -46,7 +46,7 @@ public class ServiceCollectionExtensionsBehavior(ITestOutputHelper output)
         try
         {
             // Act
-            await repository.WriteAsync(page);
+            await repository.WriteAsync(page, CancellationToken.None);
 
             var sourceJson = await OpenSearchTestTools.ReadSingleSourceJsonAsync(client, indexName);
             stored = OpenSearchTestTools.ReadStored(sourceJson);

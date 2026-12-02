@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MyLab.Db" Version="1.6.10" />
+    <PackageReference Include="MyLab.Db" Version="1.6.12" />
     <PackageReference Include="MySqlConnector" Version="2.4.0" />
   </ItemGroup>
 
@@ -18,7 +18,7 @@
 	<ItemGroup>
 		<InternalsVisibleTo Include="Infrastructure.Database.IntegrationTests" />
 		<InternalsVisibleTo Include="Infrastructure.UnitTests" />
-		<InternalsVisibleTo Include="Worker.IntegrationTests" />
+		<InternalsVisibleTo Include="Worker.E2ETests" />
 	</ItemGroup>
 
 </Project>

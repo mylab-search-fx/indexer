@@ -30,17 +30,25 @@ public class IndexWorker
 
         while (!ct.IsCancellationRequested)
         {
-            var idxVersionOk = await idxVerCtrlr.CheckoutVersionAsync(idxVer, ct);
-
-            if (!idxVersionOk)
+            TimeSpan idleTimeSpan = TimeSpan.Zero;
+            try
             {
-                _log?.Warning("New version detected").Write();
-                break;
-            }
-            
-            await PerformIterationAsync(srcRepo, destRepo, ct);
+                var idxVersionOk = await idxVerCtrlr.CheckoutVersionAsync(idxDesc.Name, idxVer, ct);
 
-            var idleTimeSpan = TimeSpan.FromSeconds(idxDesc.Config.IdleSec);
+                if (!idxVersionOk)
+                {
+                    _log?.Warning("New version detected").Write();
+                    break;
+                }
+
+                await PerformIterationAsync(srcRepo, destRepo, ct);
+
+                idleTimeSpan = TimeSpan.FromSeconds(idxDesc.Config.IdleSec);
+            }
+            catch (Exception e)
+            {
+                _log.Error(e).Write();
+            }
 
             _log?.Debug("Iteration idle... ")
                 .AndFactIs("time-span", idleTimeSpan)
@@ -55,9 +63,11 @@ public class IndexWorker
         var idxLock = await idxLocker.TryLockAsync(idxDesc.Name, ct);
         if (idxLock.Locked)
         {
+            _log?.Debug("Index has been locked").Write();
+
             var workLog = _log != null ? IndexingWorkingLog.Start(_log) : null;
 
-            await using (idxLock)
+            try
             {
                 bool yetLocked;
                 var seed = await seedStorage.GetAsync(idxDesc.Name, ct);
@@ -75,10 +85,15 @@ public class IndexWorker
 
                     workLog?.ReportNextPage(readData.Count);
 
-                    await destRepo.WriteAsync(readData);
-                    
+                    await destRepo.WriteAsync(readData, ct);
+
                     yetLocked = await idxLock.HeartbeatAsync(ct);
                 } while (readData.Full && yetLocked && !ct.IsCancellationRequested);
+            }
+            finally
+            {
+                await idxLock.DisposeAsync();
+                _log?.Debug("Index has been unlocked").Write();
             }
             
             workLog?.StopAndWriteLog();

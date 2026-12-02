@@ -114,7 +114,7 @@ public partial class DbSourceRepositoryBehavior
 
         var expectedFound = expectedFoundEnum.ToArray();
         var maxSeed = expectedFound
-            .Select(itm => DtToLongAndRound(itm.LastModified))
+            .Select(itm => DbTestTools.DtToLongAndRound(itm.LastModified))
             .Max();
 
         // Act
@@ -128,7 +128,7 @@ public partial class DbSourceRepositoryBehavior
         Assert.Equal(maxSeed, data.NewSeed);
         Assert.All(data.Items, (itm, i) =>
         {
-            Assert.Equal(DtToLongAndRound(expectedFound[i].LastModified), itm.Seed);
+            Assert.Equal(DbTestTools.DtToLongAndRound(expectedFound[i].LastModified), itm.Seed);
             Assert.Equal(SourceDataValueKind.Number, itm.Id.Kind);
             Assert.Equal(expectedFound[i].Id, (int)itm.Id.Value);
             Assert.Equal(SourceDataValueKind.String, itm.Fields["val"].Kind);

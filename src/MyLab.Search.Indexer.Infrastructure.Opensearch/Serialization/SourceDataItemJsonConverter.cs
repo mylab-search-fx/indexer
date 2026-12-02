@@ -48,7 +48,7 @@ class SourceDataItemJsonConverter : JsonConverter<SourceDataItem>
                 writer.WriteString(name, (string)value.Value);
                 break;
             case SourceDataValueKind.DateTime:
-                writer.WriteString(name, ((DateTime)value.Value).ToString("s"));
+                writer.WriteString(name, ((DateTime)value.Value).ToString("O"));
                 break;
             default:
                 throw new ArgumentOutOfRangeException();

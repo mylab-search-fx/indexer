@@ -18,7 +18,7 @@
 CREATE TABLE `schema_migrations` (
   `version` varchar(128) NOT NULL,
   PRIMARY KEY (`version`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -41,9 +41,11 @@ CREATE TABLE `seed` (
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `version` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Identifier',
+  `index_name` varchar(50) NOT NULL COMMENT 'Index name',
   `val` char(32) NOT NULL COMMENT 'Version value',
   `reg_dt` datetime NOT NULL COMMENT 'Registration date-time',
-  PRIMARY KEY (`val`)
+  PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Index versions';
 /*!40101 SET character_set_client = @saved_cs_client */;
 

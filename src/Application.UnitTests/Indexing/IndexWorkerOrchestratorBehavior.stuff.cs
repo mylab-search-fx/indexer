@@ -95,7 +95,7 @@ public partial class IndexWorkerOrchestratorBehavior
 
         public string CalculateVersion(IndexDescription idxDesc) => "v1";
 
-        public Task<bool> CheckoutVersionAsync(string actualVersion, CancellationToken ct) => Task.FromResult(true);
+        public Task<bool> CheckoutVersionAsync(string indexName, string actualVersion, CancellationToken ct) => Task.FromResult(true);
     }
 
     sealed class IdleSourceFactory : ISourceRepositoryFactory
@@ -124,7 +124,7 @@ public partial class IndexWorkerOrchestratorBehavior
     {
         public static readonly IdleDestination Instance = new();
 
-        public Task WriteAsync(SourceData data) =>
+        public Task WriteAsync(SourceData data, CancellationToken ct) =>
             throw new InvalidOperationException("WriteAsync is outside this test.");
     }
 

@@ -1,15 +1,18 @@
 ﻿using Infrastructure.Database.IntegrationTests;
 using Infrastructure.OpenSearch.IntegrationTests;
 using Infrastructure.Redis.IntegrationTests;
+using LinqToDB;
 using LinqToDB.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using MyLab.Db;
 using MyLab.Log.XUnit;
 using MyLab.Search.Indexer.Application.Config;
 using MyLab.Search.Indexer.Infrastructure.Database;
+using MyLab.Search.Indexer.Infrastructure.Database.SourceRepository;
 using MyLab.Search.Indexer.Infrastructure.FileSystem;
 using OpenSearch.Client;
 using Xunit.Abstractions;
@@ -38,6 +41,8 @@ public partial class WorkerBehavior :
     readonly TestOpenSearchIndex1Fixture _opensearchIndex1Fxt;
     readonly TestOpenSearchIndex2Fixture _opensearchIndex2Fxt;
 
+    static readonly bool DebugMode = true;
+
     public WorkerBehavior
     (
         IndexerDbCleanerFixture indexerDbCleanerFxt,
@@ -53,6 +58,13 @@ public partial class WorkerBehavior :
         _indexerDbCleanerFxt = indexerDbCleanerFxt;
         _source1Fxt = source1Fxt;
         _source2Fxt = source2Fxt;
+
+        if (DebugMode)
+        {
+            _source1Fxt.Output = output;
+            _source2Fxt.Output = output;
+        }
+
         _output = output;
     }
 
@@ -97,11 +109,17 @@ public partial class WorkerBehavior :
         var cfg = new ConfigurationBuilder()
             .Add(dbConfig)
             .Build();
-
+        
         _app = new ServiceCollection()
-            .AddLogging(b => b
-                .AddXUnit(_output))
-                //.AddFilter(l => l >= LogLevel.Debug))
+            .AddLogging(b =>
+            {
+                var r = b.AddXUnit(_output);
+
+                if (DebugMode)
+                {
+                    r.AddFilter(l => l >= Microsoft.Extensions.Logging.LogLevel.Debug);
+                }
+            })
             .AddWorker()
             .ConfigureWorker(cfg)
             .ConfigureIndexerAppLogic(o =>
@@ -128,7 +146,7 @@ public partial class WorkerBehavior :
         var index1Config = new IndexConfig
             (
                 PageSize: 10, 
-                IdleSec: 1,
+                IdleSec: 0,
                 DbOverrides: new IndexDbOverrides
                     (
                         DbName: _source1Fxt.DbName,
@@ -140,7 +158,7 @@ public partial class WorkerBehavior :
         var index2Config = new IndexConfig
         (
             PageSize: 10,
-            IdleSec: 1,
+            IdleSec: 0,
             DbOverrides: new IndexDbOverrides
                 (
                     DbName: _source2Fxt.DbName, 
@@ -179,9 +197,9 @@ public partial class WorkerBehavior :
             })
             .ToArray()
             .AsReadOnly();
-
-        await Src1Db.DoOnce().BulkCopyAsync(items);
-        await Src2Db.DoOnce().BulkCopyAsync(items);
+        
+        await Src1Db.DoOnce(configure: o => o.UseMappingSchema(CustomMappingSchema.Schema)).BulkCopyAsync(items);
+        await Src2Db.DoOnce(configure: o => o.UseMappingSchema(CustomMappingSchema.Schema)).BulkCopyAsync(items);
 
         return items;
     }
@@ -197,7 +215,7 @@ public partial class WorkerBehavior :
 
         var response = await opensearch.SearchAsync<TestOpenSearchItem>(s => s
             .Index(_opensearchIndex1Fxt.IndexName)
-            .Size(1000)
+            .Size(200)
             .Query(q => q.MatchAll())
         );
 
@@ -208,9 +226,9 @@ public partial class WorkerBehavior :
         => dbItems.Count(dbItm => indexedItems.Any(indexedItm =>
             dbItm.Id == indexedItm.Id &&
             dbItm.Value == indexedItm.Value &&
-            dbItm.LastModified == indexedItm.LastModified));
+            DbTestTools.DtToLongAndRound(dbItm.LastModified) == DbTestTools.DtToLongAndRound(indexedItm.LastModified)));
 
-    Task WaitingForIndexer() => Task.Delay(1000);
+    Task WaitingForIndexer() => Task.Delay(2000);
 
     class AppStopper : IAsyncDisposable
     {

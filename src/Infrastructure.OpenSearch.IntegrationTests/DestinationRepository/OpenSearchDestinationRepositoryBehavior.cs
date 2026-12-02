@@ -29,7 +29,7 @@ public class OpenSearchDestinationRepositoryBehavior(TestOpenSearchIndexFixture<
         try
         {
             // Act
-            await repository.WriteAsync(page);
+            await repository.WriteAsync(page, CancellationToken.None);
 
             var sourceJson = await ReadSingleSourceJsonAsync(client, fxt.IndexName);
             var stored = ReadStored(sourceJson);
