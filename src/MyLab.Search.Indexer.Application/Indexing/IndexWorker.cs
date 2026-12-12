@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using MyLab.Log.Dsl;
+﻿using MyLab.Log.Fluent;
 using MyLab.Search.Indexer.Application.Abstraction;
 using MyLab.Search.Indexer.Application.Config;
 using MyLab.Search.Indexer.Application.Data;
@@ -15,11 +14,9 @@ public class IndexWorker
         IDestinationRepositoryFactory destRepoFactory,
         IIndexVersionController idxVerCtrlr,
         ISeedStorage seedStorage,
-        ILogger<IndexWorker>? logger = null
+        IFluentLogger<IndexWorker>? logger = null
     )
 {
-    readonly IDslLogger? _log = logger?.Dsl();
-    
     public string Name => idxDesc.Name;
     
     public async Task RunAsync(CancellationToken ct)
@@ -37,7 +34,7 @@ public class IndexWorker
 
                 if (!idxVersionOk)
                 {
-                    _log?.Warning("New version detected").Write();
+                    logger?.Warning("New version detected").Write();
                     break;
                 }
 
@@ -47,10 +44,10 @@ public class IndexWorker
             }
             catch (Exception e)
             {
-                _log.Error(e).Write();
+                logger?.Error(e).Write();
             }
 
-            _log?.Debug("Iteration idle... ")
+            logger?.Debug("Iteration idle... ")
                 .AndFactIs("time-span", idleTimeSpan)
                 .Write();
 
@@ -63,9 +60,9 @@ public class IndexWorker
         var idxLock = await idxLocker.TryLockAsync(idxDesc.Name, ct);
         if (idxLock.Locked)
         {
-            _log?.Debug("Index has been locked").Write();
+            logger?.Debug("Index has been locked").Write();
 
-            var workLog = _log != null ? IndexingWorkingLog.Start(_log) : null;
+            var workLog = logger != null ? IndexingWorkingLog.Start(logger) : null;
 
             try
             {
@@ -93,14 +90,14 @@ public class IndexWorker
             finally
             {
                 await idxLock.DisposeAsync();
-                _log?.Debug("Index has been unlocked").Write();
+                logger?.Debug("Index has been unlocked").Write();
             }
             
             workLog?.StopAndWriteLog();
         }
         else
         {
-            _log?.Action("Index is busy").Write();
+            logger?.Action("Index is busy").Write();
         }
     }
     

@@ -1,24 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Text;
-using MyLab.Log.Dsl;
+﻿using System.Diagnostics;
+using MyLab.Log.Fluent;
 
 namespace MyLab.Search.Indexer.Application.Tools;
 
 class IndexingWorkingLog
 {
-    readonly IDslLogger _log;
+    readonly IFluentLogger _log;
     int _totalCount;
     int _totalPages;
     Stopwatch? _stopwatch;
     
-    IndexingWorkingLog(IDslLogger log)
+    IndexingWorkingLog(IFluentLogger log)
     {
         _log = log;
     }
 
-    public static IndexingWorkingLog Start(IDslLogger log)
+    public static IndexingWorkingLog Start(IFluentLogger log)
     {
         var l = new IndexingWorkingLog(log);
         l.StartCore();

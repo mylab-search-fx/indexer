@@ -1,9 +1,9 @@
-﻿using MyLab.Log.Dsl;
+﻿using MyLab.Log.Fluent;
 using MyLab.Search.Indexer.Application.Abstraction;
 
 namespace MyLab.Search.Indexer.Application.Indexing;
 
-class IndexWorkerOrchestrator(IndexWorkerFactory factory, IDslLogger<IndexWorkerOrchestrator>? log = null) : IIndexWorkerOrchestrator
+class IndexWorkerOrchestrator(IndexWorkerFactory factory, IFluentLogger<IndexWorkerOrchestrator>? log = null) : IIndexWorkerOrchestrator
 {
     public async Task RunAsync(CancellationToken cancellationToken)
     {
@@ -20,19 +20,9 @@ class IndexWorkerOrchestrator(IndexWorkerFactory factory, IDslLogger<IndexWorker
 
     async Task RunAsync(IndexWorker worker, CancellationToken cancellationToken)
     {
-        IDisposable? logScope = null;
-            
-        if (log != null)
-        {
-            var scopedFacts = new Dictionary<string, object>
-            {
-                { "index", worker.Name }
-            };
+        var logScope = log?.BeginScope("indexer", worker.Name);
 
-            logScope = log.BeginScope(scopedFacts);
-        }
-
-        log?.Action("Index worker iteration started").Write();
+		log?.Action("Index worker iteration started").Write();
 
         try
         {

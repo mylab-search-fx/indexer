@@ -1,9 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
-using MyLab.Log;
-using MyLab.Log.Dsl;
+﻿using MyLab.Log.ExceptionModel;
+using MyLab.Log.Fluent;
 using MyLab.Search.Indexer.Application.Abstraction;
 using MyLab.Search.Indexer.Application.Data;
-using Newtonsoft.Json.Linq;
 using OpenSearch.Client;
 
 namespace MyLab.Search.Indexer.Infrastructure.OpenSearch.DestinationRepository;
@@ -12,17 +10,16 @@ class OpenSearchDestinationRepository
 (
     string indexName, 
     IOpenSearchClient opensearch,
-    ILogger? logger = null
+    IFluentLogger? logger = null
 ) : IDestinationRepository
 {
-    readonly IDslLogger? _log = logger?.Dsl();
     
     public async Task WriteAsync(SourceData data, CancellationToken ct)
     {
         if (data.Items.Length == 0)
             return;
 
-        _log?.Debug("Start index data")
+        logger?.Debug("Start index data")
             .AndFactIs("index", indexName)
             .AndFactIs("count", data.Count)
             .Write();
@@ -38,7 +35,7 @@ class OpenSearchDestinationRepository
 
         if (indexResult.IsValid && !indexResult.Errors)
         {
-            _log?.Action("Data has been indexed")
+            logger?.Action("Data has been indexed")
                 .AndFactIs("index", indexName)
                 .AndFactIs("count", data.Count)
                 .AndFactIs("took-ms", indexResult.Took)

@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MyLab.Log;
+using MyLab.Log.Fluent;
 using MyLab.Log.XUnit;
 using MyLab.Redis;
 using MyLab.Redis.Abstractions;
@@ -87,7 +88,7 @@ public static class RedisTestTools
             if (!service.Connected)
                 throw new InvalidOperationException("Redis is not connected.");
 
-            var logger = provider.GetRequiredService<ILogger<RedisIndexLocker>>();
+            var logger = provider.GetRequiredService<IFluentLogger<RedisIndexLocker>>();
             return new RedisSession(provider, service, logger);
         }
         catch
@@ -110,7 +111,7 @@ public static class RedisTestTools
             if (service.Connected)
                 throw new InvalidOperationException("Redis is connected.");
 
-            var logger = provider.GetRequiredService<ILogger<RedisIndexLocker>>();
+            var logger = provider.GetRequiredService<IFluentLogger<RedisIndexLocker>>();
             return new RedisSession(provider, service, logger);
         }
         catch
@@ -125,11 +126,11 @@ public static class RedisTestTools
 public sealed class RedisSession(
     ServiceProvider provider,
     IRedisService service,
-    ILogger<RedisIndexLocker> logger) : IAsyncDisposable
+    IFluentLogger<RedisIndexLocker> logger) : IAsyncDisposable
 {
     public IRedisService Service { get; } = service;
 
-    public ILogger<RedisIndexLocker> Logger { get; } = logger;
+    public IFluentLogger<RedisIndexLocker> Logger { get; } = logger;
 
     public string NewIndexId() => "idx-" + Guid.NewGuid().ToString("N");
 

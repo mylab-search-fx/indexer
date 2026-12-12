@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using MyLab.Log.Fluent;
 using MyLab.Search.Indexer.Infrastructure.OpenSearch.DestinationRepository;
 using OpenSearch.Client;
 using Xunit.Abstractions;
@@ -19,8 +20,7 @@ public class OpenSearchDestinationRepositoryBehavior(TestOpenSearchIndexFixture<
         var app = CreateApp(output);
 
         var client = app.GetRequiredService<IOpenSearchClient>();
-        var logger = app.GetRequiredService<ILoggerFactory>()
-            .CreateLogger<OpenSearchDestinationRepository>();
+        var logger = app.GetRequiredService<IFluentLogger<OpenSearchDestinationRepository>>();
         var repository = new OpenSearchDestinationRepository(fxt.IndexName, client, logger);
         
         var page = CreatePage("doc-1");

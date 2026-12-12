@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using MyLab.Log.Fluent;
 using MyLab.Search.Indexer.Application.Abstraction;
 using MyLab.Search.Indexer.Application.Config;
 using MyLab.Search.Indexer.Infrastructure.OpenSearch.Options;
@@ -12,7 +13,7 @@ class OpenSearchDestinationRepositoryFactory
 (
     IOpenSearchClient opensearch, 
     IOptions<IndexingOptions> opts,
-    ILogger<OpenSearchDestinationRepository>? logger = null) : IDestinationRepositoryFactory
+    IFluentLogger<OpenSearchDestinationRepository>? logger = null) : IDestinationRepositoryFactory
 {
     public IDestinationRepository Create(IndexDescription idxDesc)
     {

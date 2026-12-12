@@ -15,7 +15,7 @@ public static class ServiceCollectionExtensions
                 .AddDatabaseInfrastructure()
                 .AddOpenSearchInfrastructure()
                 .AddLogging(c => c.AddMyLabConsole())
-                .AddMyLabDslLogger()
+                .AddFluentLoggger()
                 .AddHostedService<IndexerBackgroundService>();
 
         public IServiceCollection ConfigureWorker(IConfiguration cfg)
