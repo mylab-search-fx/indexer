@@ -1,6 +1,4 @@
 ﻿using MyLab.Search.Indexer.Application.Abstraction;
-using Microsoft.Extensions.Logging;
-using MyLab.Log.Dsl;
 using MyLab.Log.Fluent;
 using MyLab.Redis.Abstractions;
 
